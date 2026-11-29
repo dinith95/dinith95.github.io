@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Activity, Cloud, Cube, DataTransferBoth, Database, GitMerge, Laptop, Rocket, Server } from 'iconoir-react';
+import {
+  Activity,
+  ArrowUp,
+  Cloud,
+  Cube,
+  DataTransferBoth,
+  Database,
+  GitMerge,
+  Laptop,
+  RefreshDouble,
+  Server,
+} from 'iconoir-react';
 import { PHASES, SKILL_CATEGORIES } from './skillsData';
 import type { SkillCategory, SkillPhase } from './skillsData';
 import './Skills.css';
@@ -14,8 +25,9 @@ const ICONS: Record<string, ReactNode> = {
   containers: <Cube />,
   cicd: <GitMerge />,
   monitoring: <Activity />,
-  delivery: <Rocket />,
 };
+
+const DELIVERY_ID = 'delivery';
 
 type Filter = 'all' | SkillPhase;
 const FILTERS: Filter[] = ['all', ...PHASES];
@@ -40,6 +52,9 @@ function ProjectLinks({ projects }: { projects: NonNullable<SkillCategory['proje
 
 function Skills() {
   const [filter, setFilter] = useState<Filter>('all');
+  const delivery = SKILL_CATEGORIES.find((category) => category.id === DELIVERY_ID);
+  // The delivery process is not a card: it follows the skills and belongs to the deliver stage.
+  const showProcess = filter === 'all' || filter === 'deliver';
 
   return (
     <section className="Skills-section" id="skills" aria-labelledby="Skills-heading">
@@ -76,18 +91,16 @@ function Skills() {
         </div>
       </div>
 
-      <ul className="Skills-grid">
+      <ul className={`Skills-grid ${filter === 'deliver' ? 'is-filtered-out' : ''}`}>
         {SKILL_CATEGORIES.map((category, index) => {
-          const isDelivery = category.id === 'delivery';
+          if (category.id === DELIVERY_ID) return null;
+
           const isHidden = filter !== 'all' && filter !== category.phase;
           const hasDetails = category.skills.some((skill) => skill.detail);
           const number = String(index + 1).padStart(2, '0');
 
           return (
-            <li
-              key={category.id}
-              className={`Skills-card ${isDelivery ? 'is-delivery' : ''} ${isHidden ? 'is-filtered-out' : ''}`}
-            >
+            <li key={category.id} className={`Skills-card ${isHidden ? 'is-filtered-out' : ''}`}>
               <div className="Skills-card-head">
                 <span className="Skills-card-icon" aria-hidden="true">
                   {ICONS[category.id]}
@@ -100,18 +113,7 @@ function Skills() {
                 </div>
               </div>
 
-              {isDelivery ? (
-                <ol className="Skills-stages" aria-label="Delivery stages">
-                  {category.skills.map((skill, stage) => (
-                    <li key={skill.name} className="Skills-stage">
-                      <span className="Skills-stage-number" aria-hidden="true">
-                        {String(stage + 1).padStart(2, '0')}
-                      </span>
-                      <span className="Skills-stage-label">{skill.name}</span>
-                    </li>
-                  ))}
-                </ol>
-              ) : hasDetails ? (
+              {hasDetails ? (
                 <ul className="Skills-details">
                   {category.skills.map((skill) => (
                     <li key={skill.name} className="Skills-detail">
@@ -138,6 +140,59 @@ function Skills() {
           );
         })}
       </ul>
+
+      {delivery && (
+        <section
+          className={`Skills-process ${showProcess ? '' : 'is-filtered-out'}`}
+          aria-labelledby="Skills-process-heading"
+        >
+          <div className="Skills-process-head">
+            <div className="Skills-process-title">
+              <span className="Skills-process-number">
+                {String(SKILL_CATEGORIES.indexOf(delivery) + 1).padStart(2, '0')} / {delivery.phase}
+              </span>
+              <h3 className="Skills-process-heading" id="Skills-process-heading">
+                {delivery.title}
+              </h3>
+            </div>
+            <p className="Skills-process-sub">From requirements to production support, and back again.</p>
+          </div>
+
+          <div className="Skills-process-wrap">
+            <ol className="Skills-process-steps" aria-label="Delivery process, repeated each iteration">
+              {delivery.skills.map((step, index) => (
+                <li
+                  key={step.name}
+                  className={`Skills-step ${index === delivery.skills.length - 1 ? 'is-last' : ''}`}
+                >
+                  <span className="Skills-step-node" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="Skills-step-label">{step.name}</span>
+                </li>
+              ))}
+            </ol>
+
+            {/* Decorative return path from the last step back to the first. */}
+            <div className="Skills-loop" aria-hidden="true">
+              <ArrowUp className="Skills-loop-arrow" />
+              <span className="Skills-loop-label">Iterate</span>
+            </div>
+          </div>
+
+          <p className="Skills-process-note">
+            <RefreshDouble aria-hidden="true" />
+            <span>
+              What production teaches feeds straight back into requirements, so every release starts the
+              next iteration.
+            </span>
+          </p>
+
+          {delivery.projects && delivery.projects.length > 0 && (
+            <ProjectLinks projects={delivery.projects} />
+          )}
+        </section>
+      )}
     </section>
   );
 }
