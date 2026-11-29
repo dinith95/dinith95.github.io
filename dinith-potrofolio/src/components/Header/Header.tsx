@@ -6,36 +6,60 @@ import './Header.css';
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Journey', to: '/journey' },
+  { label: 'Skills', to: '/skills' },
 ];
+
+// Home-page sections that get a nav link, keyed by element id.
+const SECTION_IDS = ['journey', 'skills'] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+const NO_SECTIONS_IN_VIEW: Record<SectionId, boolean> = { journey: false, skills: false };
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isJourneyInView, setIsJourneyInView] = useState(false);
+  const [inView, setInView] = useState<Record<SectionId, boolean>>(NO_SECTIONS_IN_VIEW);
   const { pathname } = useLocation();
   const closeMenu = () => setIsMenuOpen(false);
 
-  // On the home page Journey is a section below the hero: mark its link active while that
-  // section crosses the middle of the viewport.
+  // On the home page Journey and Skills are sections below the hero: mark their links active
+  // while the section crosses the middle of the viewport. Each target is tracked by id, since
+  // one observer callback can deliver entries for several sections.
   useEffect(() => {
-    const journey = pathname === '/' ? document.getElementById('journey') : null;
-    if (!journey || typeof IntersectionObserver === 'undefined') {
-      setIsJourneyInView(false);
+    const sections =
+      pathname === '/'
+        ? SECTION_IDS.map((id) => document.getElementById(id)).filter(
+            (el): el is HTMLElement => el !== null
+          )
+        : [];
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') {
+      setInView(NO_SECTIONS_IN_VIEW);
       return;
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsJourneyInView(entry.isIntersecting),
+      (entries) =>
+        setInView((current) => {
+          const next = { ...current };
+          entries.forEach((entry) => {
+            next[entry.target.id as SectionId] = entry.isIntersecting;
+          });
+          return next;
+        }),
       { rootMargin: '-45% 0px -45% 0px' }
     );
-    observer.observe(journey);
+    sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [pathname]);
 
+  // Adjacent sections can both sit in the middle band while scrolling across their shared
+  // edge, so pick a single winner (first in page order) to avoid two active links.
+  const activeSection = SECTION_IDS.find((id) => inView[id]);
+
   const isLinkActive = (to: string) => {
-    if (to === '/journey') {
-      return pathname === '/journey' || (pathname === '/' && isJourneyInView);
+    if (to === '/journey' || to === '/skills') {
+      const id = to.slice(1) as SectionId;
+      return pathname === to || (pathname === '/' && activeSection === id);
     }
-    return pathname === to && !(to === '/' && isJourneyInView);
+    return pathname === to && !(to === '/' && activeSection !== undefined);
   };
 
   return (
