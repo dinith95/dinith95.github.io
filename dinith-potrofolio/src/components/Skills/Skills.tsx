@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Activity, ArrowRight, Cloud, Cube, DataTransferBoth, Database, GitMerge, Laptop, Rocket, Server } from 'iconoir-react';
+import { Activity, Cloud, Cube, DataTransferBoth, Database, GitMerge, Laptop, Rocket, Server } from 'iconoir-react';
 import { PHASES, SKILL_CATEGORIES } from './skillsData';
 import type { SkillCategory, SkillPhase } from './skillsData';
 import './Skills.css';
@@ -54,18 +54,9 @@ function Skills() {
           </h2>
           <p className="Skills-subtitle">End-to-end delivery — from requirements to production.</p>
         </div>
-
-        <ol className="Skills-lifecycle" aria-label="Delivery lifecycle">
-          {PHASES.map((phase, index) => (
-            <li key={phase} className="Skills-lifecycle-step">
-              <span className={phase === 'deliver' ? 'is-last' : undefined}>{phase}</span>
-              {index < PHASES.length - 1 && <ArrowRight aria-hidden="true" />}
-            </li>
-          ))}
-        </ol>
       </header>
 
-      {/* Mobile only: narrows the single column by lifecycle stage. Hidden from 768px up. */}
+      {/* Lifecycle stages double as a filter: pick one to show only its categories. */}
       <div className="Skills-filter">
         <span className="Skills-filter-label" id="Skills-filter-label">
           Filter by lifecycle stage

@@ -65,42 +65,7 @@
   color: #b4bcc6;
 }
 
-/* Lifecycle strip: hidden on phones, where the filter pills carry the same stages. */
-.Skills-lifecycle {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.625rem;
-  list-style: none;
-  margin: 0;
-  padding: 0.625rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.03);
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #d6dbe0;
-}
-
-.Skills-lifecycle-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.Skills-lifecycle-step .is-last {
-  color: var(--skills-accent);
-}
-
-.Skills-lifecycle-step svg {
-  width: 14px;
-  height: 14px;
-  color: #6b7580;
-}
-
-/* ---------- Mobile filter pills ---------- */
+/* ---------- Lifecycle filter pills ---------- */
 
 .Skills-filter {
   display: flex;
@@ -437,17 +402,16 @@
     font-size: 1.0625rem;
   }
 
-  .Skills-lifecycle {
-    display: flex;
-  }
-
-  /* The filter is a phone convenience: show every card and drop the pills. */
+  /* Pills wrap instead of scrolling sideways once there is room. */
   .Skills-filter {
-    display: none;
+    margin-bottom: 2rem;
   }
 
-  .Skills-card.is-filtered-out {
-    display: flex;
+  .Skills-pills {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
   }
 
   .Skills-grid {
