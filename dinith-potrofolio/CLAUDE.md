@@ -41,9 +41,11 @@ There is no `lint` script — ESLint runs through `react-scripts` (`eslintConfig
 
 ## Architecture
 
-Client-side routed with `react-router-dom` v6 (`BrowserRouter` in `src/index.tsx`; v7 needs TS 5, so stay on v6). `src/App.tsx` renders `Header` plus `<Routes>`: `/` = single scroll of `Profile` (hero) + `Journey` + `ScrollDownArrow` (smooth-scrolls to `#journey`), `/journey` = `Journey`, `*` = inline 404. Nav links live in `NAV_LINKS` in `Header.tsx` (`NavLink`, active class `active`). Deep links work on GitHub Pages via the CI's `404.html` copy. Tests must wrap `<App />` in `MemoryRouter`.
+Client-side routed with `react-router-dom` v6 (`BrowserRouter` in `src/index.tsx`; v7 needs TS 5, so stay on v6). `src/App.tsx` renders `Header` plus `<Routes>`: `/` = single scroll of `Profile` (hero) + `Journey` + `Skills` + `ScrollDownArrow` (smooth-scrolls to `#journey`), `/journey` = `Journey`, `/skills` = `Skills`, `*` = inline 404. Nav links live in `NAV_LINKS` in `Header.tsx` (active class `active`); on `/` the Header's IntersectionObserver tracks each section in `SECTION_IDS` by element id, so adding a nav-linked section means extending `SECTION_IDS` too. Deep links work on GitHub Pages via the CI's `404.html` copy. Tests must wrap `<App />` in `MemoryRouter`.
 
 `Journey` is an ARIA tabs widget (roving arrow/Home/End keys) that switches between `ExperiencePane`, `CertificationsPane` and `EducationPane`. Add a new tab by extending the `PaneId` type and the `PANES` array in `Journey.tsx`. The three panes have no CSS of their own: they render the shared `Journey-timeline` / `Journey-entry` markup, styled entirely in `Journey.css`. (`Education/` is an unused leftover separate from `EducationPane/`.)
+
+`Skills` renders from `src/components/Skills/skillsData.ts` (the single source of truth: edit skills, phases and per-category `projects` there, not in the layout). It is named `skillsData.ts` because `skills.ts` would collide with `Skills.tsx` on case-insensitive filesystems. The lifecycle filter pills show at every width and hide non-matching cards via `is-filtered-out`. The `delivery` category is not a card: it renders after the grid as an iterative process (steps plus a decorative "Iterate" return loop), shown for the All and Deliver pills. The design source is in `design/skills/`.
 
 Each component lives in its own folder under `src/components/<Name>/` with a co-located `<Name>.tsx` and `<Name>.css`; import via the folder path. Class names are prefixed with the component name (e.g. `Journey-section`, `App-main`).
 

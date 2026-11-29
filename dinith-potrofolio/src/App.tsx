@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header/Header';
 import Profile from './components/Profile/Profile';
 import Journey from './components/Journey/Journey';
+import Skills from './components/Skills/Skills';
 import ScrollDownArrow from './components/ScrollDownArrow/ScrollDownArrow';
 import './App.css';
 
@@ -20,6 +21,7 @@ function HomePage() {
     <>
       <Profile />
       <Journey />
+      <Skills />
       <ScrollDownArrow />
     </>
   );
@@ -45,6 +47,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/journey" element={<Journey />} />
+          <Route path="/skills" element={<Skills />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
